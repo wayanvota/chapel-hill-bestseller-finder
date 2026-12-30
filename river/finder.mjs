@@ -23,6 +23,12 @@ async function api(path){
 function week(date){return api('week?date='+date)}
 function el(tag,text,parent){let e=document.createElement(tag);e.textContent=text;parent.append(e);return e}
 function link(p,t,url){let a=el('a',t,p);a.href=url;a.target='_blank';a.rel='noopener';return a}
+function synopsis(parent,b){
+ const text=b.desc?.trim()
+ const line=el('p',text||'',parent)
+ line.className='synopsis'
+ if(!text)link(line,'Look up the book description ↗','https://books.google.com/books?q='+encodeURIComponent(b.title+' '+b.author))
+}
 function describe(b){$('title').textContent=b.title;$('author').textContent=b.author;$('description').textContent=b.desc||'See the source list for more details.';$('source').href=archive(b.date);$('info').showModal()}
 function render(){
  let view=books.filter(b=>norm(b.title+' '+b.author+' '+b.desc).includes(norm($('q').value))&&new RegExp($('topic').value,'i').test(b.title+' '+b.desc))
@@ -32,8 +38,8 @@ function render(){
  $('other').textContent=zero+' with no available copies · '+(view.length-ok.length-zero)+' unverified'
  $('rows').replaceChildren();$('missing').replaceChildren()
  for(let b of view){
- if(!b.n){let p=el('p',b.n===0?'No available copies · ':'Unverified · ',$('missing'));link(p,b.title+' / '+b.author,query([b]));continue}
- let tr=el('tr','',$('rows')),td=el('td','',tr),a=el('button',b.title,td);a.className='book';a.onclick=()=>describe(b);el('small',b.author,td)
+ if(!b.n){let p=el('div',b.n===0?'No available copies · ':'Unverified · ',$('missing'));link(p,b.title+' / '+b.author,query([b]));synopsis(p,b);continue}
+ let tr=el('tr','',$('rows')),td=el('td','',tr),a=el('button',b.title,td);a.className='book';a.onclick=()=>describe(b);el('small',b.author,td);synopsis(td,b)
  el('td',labels[b.cat],tr);td=el('td','#'+b.rank,tr);link(td,' '+b.date,archive(b.date));el('td',b.n+' in stock',tr)
  td=el('td','',tr);link(td,'Find shelf ↗',search(b.editions.filter(e=>e.n).map(e=>'CN='+e.id).join(' OR ')))
  }
@@ -57,7 +63,12 @@ async function run(){
  let pair=await week(d),lists=cat===2?pair:[pair[cat]]
  if(!lists.flat().length)throw Error()
  done++;if(lists.some(a=>a.length!==15))partial++
- for(let b of lists.flat())if(!seen.has(b.key)||seen.get(b.key).rank>b.rank)seen.set(b.key,b)
+ for(const b of lists.flat()){
+  const old=seen.get(b.key)
+  const best=!old||b.rank<old.rank?b:old
+  if(!best.desc?.trim())best.desc=old?.desc?.trim()||b.desc||''
+  seen.set(b.key,best)
+ }
  }catch(e){ac.signal.throwIfAborted();missed.push(d);if(['403','429'].includes(e.message)){log.push('Archive requests paused. Try again later.');break}}
  progress.value=i+1
  if(i%5===0||i===ds.length-1){books=[...seen.values()];render()}
