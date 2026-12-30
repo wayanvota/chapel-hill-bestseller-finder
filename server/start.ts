@@ -1,3 +1,4 @@
+import {river} from '../river/server.mjs';
 import {createServer} from 'node:http';
 import {api} from './api.ts';
 const server=createServer((req,res)=>{
@@ -16,6 +17,7 @@ const server=createServer((req,res)=>{
   res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});
   res.end(JSON.stringify({status:'ok'}));return;
  }
+ if(req.url==='/indian-river'||req.url?.startsWith('/indian-river/')){void river(req,res);return;}
  void api(req,res,()=>{res.writeHead(404,{'Content-Type':'application/json'});res.end(JSON.stringify({error:'Not found'}));});
 });
 server.requestTimeout=150000;
