@@ -51,3 +51,9 @@ Use Node 24 or later. `npm ci`, `npm test`, `npm run test:production`, and `APP_
 The Render service runs `npm ci --omit=dev` then `npm start`. Set `PUBLIC_ORIGIN=https://wayan.com`; `PORT` is provided by Render. `/healthz` confirms startup. The frontend calls the Render API over HTTPS. Cross-origin requests are allowed only from `PUBLIC_ORIGIN`. The local SQLite index is rebuilt from committed JSON on each new instance, so no persistent disk is required. Live library observations are not saved. The free Render service may pause when idle, delaying the first request.
 
 Downloaded source PDFs, extracted text, and research caches stay local and are not published under the software license. Runtime JSON indexes are included. To regenerate source-dependent subject decisions, first rebuild the source archive and enrichment caches using the scripts and their documented inputs.
+
+## Indian River County
+
+The same Node service serves /indian-river/ independently of the Chapel Hill frontend. Run npm ci and npm start with Node 24, then open http://localhost:4174/indian-river/. Run node --test tests/river.test.mjs for parser tests. No additional environment variables, account or persistent disk required.
+
+The server reads Sunday adult hardcover lists from Hawes on demand using PDF.js. It keeps complete weeks in memory, restricts lookup IDs to imported titles, and checks six titles per anonymous Indian River Polaris search. Matches require standard book format, title, author and a count. Observations are reusable for 90 seconds. Unmatched records remain unverified. Click Find shelf for current branch details. Source outages, transcription differences and catalog changes can reduce coverage. The original Chapel Hill archive is unchanged.
